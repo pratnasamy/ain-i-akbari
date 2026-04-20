@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ain-i-Akbari Medical Reference</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Georgia", "Times New Roman", serif; background: #f4f5f7; color: #1a1a2e; min-height: 100vh; }
+    header { background: #1a3a5c; color: #fff; padding: 0 32px; border-bottom: 4px solid #c8a84b; }
+    .header-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 16px 0 12px; }
+    .site-title { display: flex; flex-direction: column; }
+    .site-title h1 { font-size: 1.45rem; font-weight: bold; letter-spacing: .02em; color: #e8d5a3; }
+    .site-title p { font-size: .78rem; color: #a8c4dc; margin-top: 3px; font-style: italic; font-family: Arial, sans-serif; }
+    .header-badge { font-family: Arial, sans-serif; font-size: .72rem; background: #c8a84b; color: #1a1a2e; padding: 4px 10px; border-radius: 3px; font-weight: bold; letter-spacing: .05em; text-transform: uppercase; }
+    nav { background: #21466b; border-bottom: 1px solid #1a3a5c; padding: 0 32px; }
+    nav ul { list-style: none; display: flex; max-width: 1100px; margin: 0 auto; }
+    nav ul li a { display: block; color: #c8daea; text-decoration: none; font-family: Arial, sans-serif; font-size: .82rem; padding: 10px 18px; border-bottom: 3px solid transparent; }
+    nav ul li a.active { color: #e8d5a3; border-bottom-color: #c8a84b; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 32px 32px 60px; display: grid; grid-template-columns: 320px 1fr; gap: 28px; align-items: start; }
+    .sidebar { background: #fff; border: 1px solid #d0d8e4; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .sidebar-header { background: #1a3a5c; color: #e8d5a3; padding: 14px 18px; font-size: .85rem; font-family: Arial, sans-serif; font-weight: bold; letter-spacing: .04em; text-transform: uppercase; }
+    .sidebar-body { padding: 18px; }
+    .sidebar-body label { display: block; font-family: Arial, sans-serif; font-size: .82rem; color: #3a5070; font-weight: bold; margin-bottom: 8px; }
+    .search-wrap { position: relative; margin-bottom: 10px; }
+    #symptom-search { width: 100%; padding: 9px 12px 9px 34px; border: 1px solid #b0bfcf; border-radius: 4px; font-family: Arial, sans-serif; font-size: .84rem; color: #1a1a2e; background: #f8fafc; }
+    #symptom-search:focus { outline: none; border-color: #1a3a5c; background: #fff; }
+    .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #7a90a4; font-size: .85rem; pointer-events: none; }
+    #symptom-list { list-style: none; max-height: 420px; overflow-y: auto; border: 1px solid #d0d8e4; border-radius: 4px; }
+    #symptom-list li { border-bottom: 1px solid #eef1f5; }
+    #symptom-list li:last-child { border-bottom: none; }
+    #symptom-list li button { width: 100%; text-align: left; background: none; border: none; padding: 10px 14px; font-family: Arial, sans-serif; font-size: .82rem; color: #1a3a5c; cursor: pointer; transition: background .12s; line-height: 1.4; }
+    #symptom-list li button:hover { background: #eef4fb; }
+    #symptom-list li button.selected { background: #1a3a5c; color: #e8d5a3; font-weight: bold; }
+    #symptom-list li.hidden { display: none; }
+    .sidebar-note { margin-top: 14px; font-family: Arial, sans-serif; font-size: .74rem; color: #7a90a4; line-height: 1.5; font-style: italic; }
+    .main-content { display: flex; flex-direction: column; gap: 20px; }
+    .breadcrumb { font-family: Arial, sans-serif; font-size: .78rem; color: #7a90a4; }
+    .breadcrumb span { color: #3a5070; }
+    .placeholder-card { background: #fff; border: 1px solid #d0d8e4; border-radius: 6px; padding: 48px 36px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+    .placeholder-card .ornament { font-size: 2.4rem; margin-bottom: 16px; color: #c8a84b; }
+    .placeholder-card h2 { font-size: 1.2rem; color: #1a3a5c; margin-bottom: 10px; }
+    .placeholder-card p { font-family: Arial, sans-serif; font-size: .85rem; color: #6a7f95; max-width: 400px; margin: 0 auto; line-height: 1.6; }
+    #result-card { display: none; background: #fff; border: 1px solid #d0d8e4; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    .result-title-bar { background: #1a3a5c; color: #e8d5a3; padding: 18px 24px 14px; border-bottom: 3px solid #c8a84b; }
+    .result-title-bar .label { font-family: Arial, sans-serif; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: #a8c4dc; margin-bottom: 4px; }
+    .result-title-bar h2 { font-size: 1.55rem; font-weight: bold; line-height: 1.2; }
+    .result-body { padding: 24px; }
+    .result-section { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid #eef1f5; }
+    .result-section:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+    .result-section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .section-icon { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .9rem; flex-shrink: 0; }
+    .icon-symptoms { background: #e8f0fb; color: #1a3a5c; }
+    .icon-cause { background: #fdf3e0; color: #8b5e0a; }
+    .icon-treatment { background: #e6f4ea; color: #2d6a4f; }
+    .result-section-header h3 { font-family: Arial, sans-serif; font-size: .78rem; font-weight: bold; letter-spacing: .08em; text-transform: uppercase; }
+    .h3-symptoms { color: #1a3a5c; }
+    .h3-cause { color: #8b5e0a; }
+    .h3-treatment { color: #2d6a4f; }
+    .result-section p, .result-section ul { font-size: .97rem; line-height: 1.75; color: #2a2a3e; }
+    .result-section ul { list-style: none; padding: 0; }
+    .result-section ul li { padding: 3px 0 3px 18px; position: relative; }
+    .result-section ul li::before { content: "\B7"; position: absolute; left: 4px; color: #c8a84b; font-size: 1.2rem; line-height: 1.4; }
+    .source-bar { background: #f0f4f8; border-top: 1px solid #d0d8e4; padding: 12px 24px; font-family: Arial, sans-serif; font-size: .75rem; color: #6a7f95; display: flex; align-items: center; gap: 8px; }
+    .source-bar strong { color: #3a5070; }
+    .disclaimer { background: #fffbe6; border: 1px solid #f0d080; border-left: 4px solid #c8a84b; border-radius: 4px; padding: 14px 18px; font-family: Arial, sans-serif; font-size: .78rem; color: #6b5010; line-height: 1.6; }
+    .disclaimer strong { color: #4a3800; }
+    footer { background: #1a1a2e; color: #6a7f95; text-align: center; padding: 20px 32px; font-family: Arial, sans-serif; font-size: .75rem; line-height: 1.6; }
+    @media (max-width: 720px) {
+      .container { grid-template-columns: 1fr; padding: 20px 16px 48px; }
+      .header-inner { flex-direction: column; align-items: flex-start; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="site-title">
+      <h1>Ain-i-Akbari Medical Reference</h1>
+      <p>Karma-Vip&#257;ka Diagnostic Framework &mdash; Abu&#8217;l-Fazl ibn Mubarak, Chief Court Chronicler of Emperor Akbar</p>
+    </div>
+    <div class="header-badge">Mughal Imperial Court &bull; c. 1590 CE</div>
+  </div>
+</header>
+
+<nav>
+  <ul><li><a href="#" class="active">Symptom Checker</a></li></ul>
+</nav>
+
+<div class="container">
+  <aside class="sidebar">
+    <div class="sidebar-header">Select Presenting Symptom</div>
+    <div class="sidebar-body">
+      <label for="symptom-search">Search symptoms</label>
+      <div class="search-wrap">
+        <span class="search-icon">&#9906;</span>
+        <input type="text" id="symptom-search" placeholder="e.g. fever, blindness&hellip;" autocomplete="off" />
+      </div>
+      <ul id="symptom-list">
+        <li data-index="0"><button type="button" onclick="selectCondition(0)">Head pain</button></li>
+        <li data-index="1"><button type="button" onclick="selectCondition(1)">Disturbed behavior, altered thinking, mental instability</button></li>
+        <li data-index="2"><button type="button" onclick="selectCondition(2)">Seizures or convulsive episodes</button></li>
+        <li data-index="3"><button type="button" onclick="selectCondition(3)">Eye pain</button></li>
+        <li data-index="4"><button type="button" onclick="selectCondition(4)">Loss of vision</button></li>
+        <li data-index="5"><button type="button" onclick="selectCondition(5)">Inability to speak or muteness</button></li>
+        <li data-index="6"><button type="button" onclick="selectCondition(6)">Cramping abdominal pain</button></li>
+        <li data-index="7"><button type="button" onclick="selectCondition(7)">Painful urination, urinary obstruction, or pelvic pain</button></li>
+        <li data-index="8"><button type="button" onclick="selectCondition(8)">Limping, impaired walking, or weakness of a limb</button></li>
+        <li data-index="9"><button type="button" onclick="selectCondition(9)">Elevated body temperature, chills, or systemic illness</button></li>
+        <li data-index="10"><button type="button" onclick="selectCondition(10)">Chronic wasting illness, weight loss, weakness, or persistent cough</button></li>
+        <li data-index="11"><button type="button" onclick="selectCondition(11)">Abnormal mass or swelling</button></li>
+        <li data-index="12"><button type="button" onclick="selectCondition(12)">Shortness of breath, wheezing, or chest tightness</button></li>
+        <li data-index="13"><button type="button" onclick="selectCondition(13)">Diarrhea or bloody/mucoid stools with abdominal cramping</button></li>
+        <li data-index="14"><button type="button" onclick="selectCondition(14)">Absent or suppressed menstruation (amenorrhea)</button></li>
+        <li data-index="15"><button type="button" onclick="selectCondition(15)">Inability to conceive or bear children (sterility)</button></li>
+        <li data-index="16"><button type="button" onclick="selectCondition(16)">Husband dies before wife (widowhood)</button></li>
+        <li data-index="17"><button type="button" onclick="selectCondition(17)">Recurrent death of sons shortly after birth</button></li>
+        <li data-index="18"><button type="button" onclick="selectCondition(18)">Gives birth only to daughters</button></li>
+        <li data-index="19"><button type="button" onclick="selectCondition(19)">Has had only one son</button></li>
+        <li data-index="20"><button type="button" onclick="selectCondition(20)">Son dies, daughter survives</button></li>
+        <li data-index="21"><button type="button" onclick="selectCondition(21)">Prolonged pregnancy (sixteen years)</button></li>
+        <li data-index="22"><button type="button" onclick="selectCondition(22)">Being a maid-servant</button></li>
+      </ul>
+      <p class="sidebar-note">Symptoms and outcomes are drawn directly from the Ain-i-Akbari. Select a symptom to view the corresponding diagnosis, karmic cause, and prescribed treatment.</p>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="breadcrumb">Ain-i-Akbari Medical Reference &rsaquo; <span id="breadcrumb-label">Select a symptom</span></div>
+
+    <div class="disclaimer">
+      <strong>Historical Reference Only.</strong> This tool presents the karma-vip&#257;ka (karmic consequence) theory of disease as described in the <em>Ain-i-Akbari</em> (c.&nbsp;1590&nbsp;CE) by Abu&#8217;l-Fazl, court chronicler of Mughal Emperor Akbar. This system reflects pre-modern Indic cosmological and moral frameworks, not contemporary medicine. The &#8220;treatments&#8221; are ritual prescriptions rooted in Dharma&#347;&#257;stra traditions. This tool is for educational and historical study purposes only.
+    </div>
+
+    <div class="placeholder-card" id="placeholder">
+      <div class="ornament">&#9789;</div>
+      <h2>Select a Symptom to Begin</h2>
+      <p>Choose a presenting symptom or condition from the panel on the left. The system will return the corresponding diagnosis, its karmic cause, and the prescribed ritual treatment as recorded in the Ain-i-Akbari.</p>
+    </div>
+
+    <div id="result-card">
+      <div class="result-title-bar">
+        <div class="label">Diagnosis</div>
+        <h2 id="res-diagnosis"></h2>
+      </div>
+      <div class="result-body">
+        <div class="result-section">
+          <div class="result-section-header">
+            <div class="section-icon icon-symptoms">&#9670;</div>
+            <h3 class="h3-symptoms">Presenting Symptoms / Clinical Features</h3>
+          </div>
+          <ul id="res-symptoms"></ul>
+        </div>
+        <div class="result-section">
+          <div class="result-section-header">
+            <div class="section-icon icon-cause">&#9775;</div>
+            <h3 class="h3-cause">Karmic Cause (Karma-Vip&#257;ka)</h3>
+          </div>
+          <p id="res-cause"></p>
+        </div>
+        <div class="result-section">
+          <div class="result-section-header">
+            <div class="section-icon icon-treatment">&#10022;</div>
+            <h3 class="h3-treatment">Prescribed Treatment / Ritual Remedy</h3>
+          </div>
+          <p id="res-treatment"></p>
+        </div>
+      </div>
+      <div class="source-bar">&#9670; <strong>Source:</strong>&nbsp; Abu&#8217;l-Fazl ibn Mubarak, <em>Ain-i-Akbari</em>, c. 1590&nbsp;CE &mdash; Book II, Section on Karma-Vip&#257;ka</div>
+    </div>
+  </main>
+</div>
+
+<footer>Ain-i-Akbari Medical Reference &mdash; For educational and historical study only &bull; Content derived from the <em>Ain-i-Akbari</em> of Abu&#8217;l-Fazl ibn Mubarak (c.&nbsp;1590&nbsp;CE)</footer>
+
+<script>
+const CONDITIONS = [
+  { diagnosis: "Headache", symptoms: ["Head pain"], cause: "Former violent language used to a father or mother.", treatment: "Make images of Kasyapa and Aditi of two tolahs of gold and give them to the poor." },
+  { diagnosis: "Madness", symptoms: ["Disturbed behavior", "Altered thinking", "Mental instability"], cause: "Disobedience to father and mother.", treatment: "Perform the Ch\u00e1ndr\u00e1yana fast, then make two gold images as above and bestow them in alms with one cow." },
+  { diagnosis: "Epilepsy", symptoms: ["Seizures", "Convulsive episodes"], cause: "Having administered poison to another at the command of a superior.", treatment: "Offer the two images, a cow, a piece of land, and thirty-two sers of sesame-seed, with incantations in the name of Mah\u00e1deva." },
+  { diagnosis: "Pain in the Eyes", symptoms: ["Eye pain"], cause: "Having looked upon another\u2019s wife.", treatment: "Perform the Ch\u00e1ndr\u00e1yana fast." },
+  { diagnosis: "Blindness", symptoms: ["Loss of vision"], cause: "Matricide, or alternatively disobedience to father and mother.", treatment: "Perform Pr\u00e1j\u00e1patya, including one or more acts such as giving a cow, giving gold, feeding twelve Br\u00e1hmans, fire offerings, or pilgrimage. Alternatively, make a gold boat with silver mast and copper paddles. If due to disobedience to parents, make images of Kasyapa and Aditi." },
+  { diagnosis: "Dumbness", symptoms: ["Inability to speak", "Muteness"], cause: "Killing a sister.", treatment: "Bestow in charity a symbolic cow made of gold, silver, and copper with a brass milk vessel. For seven days, eat a mixture of curds, butter, urine, and cowdung." },
+  { diagnosis: "Colic", symptoms: ["Cramping abdominal pain"], cause: "Having eaten with an impious person or a liar.", treatment: "Fast for three days and give twelve tolahs of silver in charity." },
+  { diagnosis: "Stone in the Bladder", symptoms: ["Painful urination", "Urinary obstruction", "Lower abdominal or pelvic pain", "Blood in urine"], cause: "Incest with a step-mother.", treatment: "Make a Madhu-dhenu, a ritual \u201choney-milch cow\u201d constructed from honey, fruit, metals, cloth, grain, and other materials, then perform incantations, prayers, and almsgiving." },
+  { diagnosis: "Lameness", symptoms: ["Limping", "Impaired walking", "Weakness or disability of a limb"], cause: "Having kicked a Br\u00e1hman.", treatment: "Bestow in charity a horse made of one tolah of gold and feed one hundred and eight Br\u00e1hmans." },
+  { diagnosis: "Fever", symptoms: ["Elevated body temperature", "Chills", "Systemic illness"], cause: "Killing an innocent Kshatriya.", treatment: "Thirteen Br\u00e1hmans should recite incantations in the name of Mah\u00e1deva one hundred times and sprinkle water over his image." },
+  { diagnosis: "Consumption", symptoms: ["Chronic wasting illness", "Weight loss", "Weakness", "Persistent cough"], cause: "Killing a Br\u00e1hman.", treatment: "Make a lotus flower of four tolahs of gold, perform the Homa ceremony, and give alms to righteous Br\u00e1hmans." },
+  { diagnosis: "Tumour", symptoms: ["Abnormal mass", "Swelling"], cause: "Killing a wife without fault on her part.", treatment: "Spread a black antelope-skin, place sesame-seed and one hundred or more tolahs of gold on it, recite incantations, and perform the Homa oblation." },
+  { diagnosis: "Asthma", symptoms: ["Shortness of breath", "Wheezing", "Chest tightness", "Episodic breathing difficulty"], cause: "Having accepted the oblation for tumour, one of the sixteen great offerings, or alms at Kurukshetra.", treatment: "Take a buffalo of iron with lead hoofs and horns, mark and garland it, place on it a black blanket, gold, and pulse, and perform the rite with sectarial marking." },
+  { diagnosis: "Dysentery", symptoms: ["Diarrhea", "Bloody or mucoid stools", "Abdominal cramping"], cause: "Robbing a house.", treatment: "Give in alms a house with its furniture, grain, tools, water repository, kitchen-hearth, broom, a cow, and money according to means." },
+  { diagnosis: "Amenorrhea", symptoms: ["Amenorrhea", "Absent menstruation"], cause: "In a former existence, while menstruating, she roughly drove away neighbour children who came to play.", treatment: "Fill an earthen vessel with water from a hundred wells, add a betel-nut and one m\u00e1sha of gold, anoint it with perfumes, give it to a Br\u00e1hman, and also give fruit to children." },
+  { diagnosis: "Sterility", symptoms: ["Inability to conceive", "Barrenness"], cause: "In a former birth, a man or woman sold other people\u2019s children or the young of an oviparous animal, or reproached others for barrenness.", treatment: "Bathe at the meeting of two streams wrapped in a single sheet, recite incantations, pray to Mah\u00e1deva, give one mohur each to eleven Br\u00e1hmans, give a cow in alms, make images of Kasyapa and Aditi and of Vishnu as V\u00e1mana, distribute ritual baskets and offerings, and hear the recital of the Harivansa." },
+  { diagnosis: "A Woman Whose Husband Dies Before Her", symptoms: ["Husband dies before wife"], cause: "In a former birth, she was of a great family, followed a stranger, and at his death consigned herself to the flames.", treatment: "Self-martyrdom by austerities, or suicide by throwing herself into snow." },
+  { diagnosis: "A Woman Whose Son Dies Shortly After Birth", symptoms: ["Recurrent neonatal or early infant male death"], cause: "In a former birth, she followed the practice of exposing infants born under certain lunar stations such as M\u016ala or \u00c1sleesha.", treatment: "Make a cow of four tolahs of gold with silver hoofs, jeweled tail, brass bells, and a gold calf with silver hoofs." },
+  { diagnosis: "A Woman Who Gives Birth Only to Daughters", symptoms: ["Gives birth only to daughters"], cause: "Having contemptuously regarded her husband from pride.", treatment: "Plate the horns of a white cow with gold, its hoofs with silver, make a copper hump and brass vessel, bestow this in charity, feed one hundred Br\u00e1hmans, fashion a gold figure of the deity, give alms, and feed fifty Br\u00e1hmans." },
+  { diagnosis: "A Woman Who Has Had But One Son", symptoms: ["Has had but one son"], cause: "Having taken away a calf from its dam.", treatment: "Give away a fine milch-cow with ten tolahs of gold." },
+  { diagnosis: "A Woman Who Has Given Birth to a Son That Dies and a Daughter That Lives", symptoms: ["Son dies, daughter survives"], cause: "In her former existence, she took animal life, possibly killed goats.", treatment: "Observe the fast of the Ch\u00e1ndr\u00e1yana, give a cow in charity, and feed twelve Br\u00e1hmans." },
+  { diagnosis: "A Woman Who Has Remained Pregnant for Sixteen Years", symptoms: ["Prolonged or arrested pregnancy"], cause: "In a former birth, she was burnt while pregnant.", treatment: "Give an alms of Hiranya-garbha." },
+  { diagnosis: "Being a Maid-Servant", symptoms: ["Social condition of maid-servitude"], cause: "In a former existence, from ignorance, she had criminal intimacy with another woman\u2019s husband and was burnt for his sake.", treatment: "Move her progressively through higher-caste households until a Br\u00e1hman\u2019s house, where she should remain in service until death." }
+];
+
+function selectCondition(index) {
+  const c = CONDITIONS[index];
+  document.getElementById('breadcrumb-label').textContent = c.diagnosis;
+  document.getElementById('res-diagnosis').textContent = c.diagnosis;
+  document.getElementById('res-cause').textContent = c.cause;
+  document.getElementById('res-treatment').textContent = c.treatment;
+  const ul = document.getElementById('res-symptoms');
+  ul.innerHTML = c.symptoms.map(s => '<li>' + s + '</li>').join('');
+  document.getElementById('placeholder').style.display = 'none';
+  document.getElementById('result-card').style.display = 'block';
+  document.querySelectorAll('#symptom-list li button').forEach((btn, i) => {
+    btn.classList.toggle('selected', i === index);
+  });
+  if (window.innerWidth <= 720) {
+    document.getElementById('result-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+document.getElementById('symptom-search').addEventListener('input', function () {
+  const q = this.value.toLowerCase().trim();
+  document.querySelectorAll('#symptom-list li').forEach(li => {
+    const text = li.querySelector('button').textContent.toLowerCase();
+    li.classList.toggle('hidden', q.length > 0 && !text.includes(q));
+  });
+});
+</script>
+</body>
+</html>
